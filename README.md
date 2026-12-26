@@ -11,7 +11,7 @@ session back by itself after a crash, a lost connection or a sleep.
 - **The password stays in the Keychain.** It reaches FreeRDP through a pipe, never through the process list, a file, the
   environment or a log.
 
-A personal project, shared as it is. Not made or supported by the FreeRDP or GNOME projects.
+An early release of a personal project, shared as it is: read the [known issues](docs/known-issues.md) first. Not made or supported by the FreeRDP or GNOME projects.
 
 ## Requirements
 
@@ -26,6 +26,8 @@ Tested on one setup: macOS 27.3 on Apple silicon, FreeRDP 3.35.0, and Ubuntu 26.
 ## Install
 
 ```bash
+git clone https://github.com/nijaba/gnome-rdp-launcher.git
+cd gnome-rdp-launcher
 cp config.example.zsh config.local.zsh
 ```
 

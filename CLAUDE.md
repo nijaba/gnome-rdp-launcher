@@ -17,7 +17,8 @@ Decided by the owner. Ask before trading one away.
 - Ask before anything that disconnects a real session, and before replacing the owner's app. Keep the old one.
 - Before killing a real FreeRDP in a test, make sure the login has finished: see the first known issue.
 - No personal data in the repository, commit messages included. Exception: the GitHub handle in LICENSE and links.
-- Ask before creating the GitHub repository, pushing, or making it public.
+- The repository is public (owner, 2026-12-26: release early, release often). Ask before merging a PR or releasing.
+- A release: version in `install.sh`, `CHANGELOG.md`, a `v` tag, a GitHub release.
 
 ## Commands
 

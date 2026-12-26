@@ -77,7 +77,7 @@ build() {
   } >"$c/Resources/settings.zsh" &&
   /usr/bin/plutil -create xml1 "$c/Info.plist" || return 1
   local -A plist=(CFBundleDisplayName "$APP_NAME" CFBundleName "$APP_NAME" CFBundleExecutable "$slug"
-    CFBundleIdentifier "$BUNDLE_ID" CFBundlePackageType APPL CFBundleShortVersionString 1.0 CFBundleVersion 1
+    CFBundleIdentifier "$BUNDLE_ID" CFBundlePackageType APPL CFBundleShortVersionString 0.1.0 CFBundleVersion 1
     LSMinimumSystemVersion 13.0 GRLVersion 1
     NSMicrophoneUsageDescription "Sends your microphone to the remote desktop.")
   if [[ -n $ICON ]]; then
