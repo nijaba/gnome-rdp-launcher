@@ -40,15 +40,21 @@ When the connection breaks, FreeRDP shows a message and waits for a click. The w
 
 ## Reset and reopen
 
-1. After a lost connection, wait until the remote computer answers over SSH, for at least 10 minutes.
+1. Wait until the Mac is really awake (see below) and, after a lost connection, until the remote computer answers over
+   SSH. Give up after at least 10 minutes awake.
 2. Run `systemctl --user restart gnome-remote-desktop-handover` there.
-3. Reopen the app, unless you already did. A session that was reopened and fails again within 10 minutes isn't reopened.
+3. Reopen the app, unless you already did. A session that was reopened and fails again within 10 minutes isn't
+   reopened, unless its connection was lost and the Mac slept in between.
 
 ## After sleep or a network change
 
 The watcher compares FreeRDP's local port with the connections the remote computer lists. "Dead" needs two checks in a
 row. Traffic is never used: an idle desktop sends nothing, and an idle session isn't a dead one. If the remote computer
 can't be reached, the answer is "unknown" and nothing is closed.
+
+While it sleeps, a Mac also wakes for a few seconds at a time with its screen off (a dark wake). Reconnecting then gets
+cut off, maybe in the middle of a login, so the watcher does nothing until `pmset -g systemstate` lists Graphics. If macOS
+doesn't say, it assumes the Mac is awake.
 
 FreeRDP's own `+auto-reconnect` isn't used, and the installer refuses it: two mechanisms would compete.
 

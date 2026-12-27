@@ -12,6 +12,7 @@ LSOF=/usr/sbin/lsof
 OPEN=/usr/bin/open
 NWI=(/usr/sbin/scutil --nwi)
 WAKE=(/usr/sbin/sysctl -n kern.waketime)    # when the Mac last woke: changes even after a sleep of a second
+AWAKE=(/usr/bin/pmset -g systemstate)       # lists Graphics only when the Mac is really awake
 RETRY=15     # seconds before the next connection check while one is due; doubles, up to 5 minutes, if unreachable
 SETTLED=60   # seconds after which a failed connection is a lost one, not one that never started
 STRANDED=45  # seconds after which to check that the remote computer still knows the desktop (see stranded)
@@ -43,6 +44,10 @@ stop() {    # the end, with an alert
 # ConnectTimeout doesn't cover Tailscale asking to sign in again, so the whole command gets a time limit.
 remote() { /usr/bin/perl -e 'alarm shift; exec @ARGV' 25 $SSH -o BatchMode=yes -o ConnectTimeout=10 "$SSH_HOST" "$1" </dev/null }
 alive() { kill -0 $pid 2>/dev/null }
+# While it sleeps, a Mac wakes for a few seconds at a time with the screen off. Reconnecting then is cut off by the next
+# sleep, maybe in the middle of a login, so everything waits for a real wake. If macOS doesn't say, assume it's awake.
+awake() { local s=$($AWAKE 2>/dev/null); [[ $s != *"Capabilities are:"* || $s == *Graphics* ]] }
+slept() { [[ $($WAKE 2>/dev/null) != $first ]] }    # since this watcher started
 reopened() { /usr/bin/pgrep -f "^$app/Contents/MacOS/" >/dev/null && { say "already reopened: leaving it"; exit 0 } }
 
 # FreeRDP writes this at once when its connection breaks, then shows a message and waits for a click. A quit gives
@@ -57,15 +62,18 @@ close_rdp() {    # closes a FreeRDP whose connection is gone
   alive && kill -KILL $pid; sleep 1
 }
 
-recover() {    # $1: what happened; $2: wait, to wait until the remote computer can be reached
-  local i
+recover() {    # $1: what happened; $2: wait, for a lost connection: wait until the remote computer can be reached
+  local i=0
   say "$1"
-  [[ $recovered == recovered ]] && (( EPOCHSECONDS - started < FRESH )) &&
+  [[ $recovered == recovered ]] && (( EPOCHSECONDS - started < FRESH )) && ! { [[ $2 == wait ]] && slept } &&
     stop "$1 again" "It had just been reconnected, so it was not reconnected again."
   notify "$1. Resetting the remote desktop handover and reconnecting…"
-  if [[ $2 == wait ]]; then    # the network may not be back yet
-    for i in {1..120}; do reopened; remote true >/dev/null 2>&1 && break; sleep 5; done
-  fi
+  # The network may not be back yet, and the Mac may go back to sleep. Only time awake counts towards giving up.
+  until awake && { [[ $2 != wait ]] || remote true >/dev/null 2>&1 } && awake; do
+    reopened
+    awake && (( ++i >= 120 )) && break
+    sleep 5
+  done
   remote 'systemctl --user restart gnome-remote-desktop-handover' >>"$wlog" 2>&1 ||
     stop "reset failed" "$1, and the remote desktop helper on $RDP_HOST could not be restarted over SSH."
   sleep 2
@@ -101,22 +109,22 @@ stranded() {
     done; echo TRACKED' 2>/dev/null) == STRANDED ]]
 }
 
-started=$EPOCHSECONDS
+started=$EPOCHSECONDS first=$($WAKE 2>/dev/null)
 coproc $LOG stream --style compact --predicate \
   "process == 'runningboardd' AND eventMessage CONTAINS ':$pid] termination reported by launchd'" 2>/dev/null
 stream=$!
 trap 'kill $stream 2>/dev/null' EXIT
 say "watching $app $recovered"
 
-checked=0 record= due=0 dead=0 next=0 wait=$RETRY woke=$($WAKE 2>/dev/null) net=$($NWI 2>/dev/null)
+checked=0 record= due=0 dead=0 next=0 wait=$RETRY woke=$first net=$($NWI 2>/dev/null)
 while alive; do
   if ! read -t 2 -p line; then
     kill -0 $stream 2>/dev/null || sleep 2
   elif [[ $line == *"termination reported by launchd"* && $line != Filtering* ]]; then
     record=$line; break
   fi
-  lost && { close_rdp; recover "The connection was lost" wait }
-  if (( ! checked && EPOCHSECONDS - started >= STRANDED )); then
+  lost && awake && { close_rdp; recover "The connection was lost" wait }
+  if (( ! checked && EPOCHSECONDS - started >= STRANDED )) && awake; then
     checked=1
     if stranded; then
       say "stranded: $RDP_HOST lost track of the running desktop"
@@ -130,7 +138,7 @@ while alive; do
     now=$($NWI 2>/dev/null)
     [[ $now == $net ]] || { net=$now; say "the network changed: checking the connection"; due=1 dead=0 next=0 wait=$RETRY }
   fi
-  if (( due && EPOCHSECONDS >= next )); then
+  if (( due && EPOCHSECONDS >= next )) && awake; then
     state=$(connection)
     alive || continue
     say "connection: $state"
