@@ -4,6 +4,8 @@ In the format of [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+## 0.1.1 (2026-12-27)
+
 ### Fixed
 - The app could give up overnight. A sleeping Mac wakes for a few seconds at a time with its screen off, and the app
   reconnected then, only to be cut off by the next sleep. It now waits until the Mac is really awake.
