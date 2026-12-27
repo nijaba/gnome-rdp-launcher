@@ -36,6 +36,14 @@ Dock, and never touches your real app or a remote computer.
 | W20 | then dead (another port listed): reset, reopened |
 | W21 | desktop known: checked once, no alert |
 | W22 | desktop forgotten: one alert with the fix, nothing closed or reset |
+| W23 | connection breaks in a dark wake: nothing yet |
+| W24 | then a real wake: reset, reopened |
+| W25 | dead connection in a dark wake: not even checked |
+| W26 | back to sleep while reconnecting: not reopened |
+| W27 | then a real wake: reset, reopened |
+| W28 | lost again soon, but after a sleep: reopened again |
+| W29 | lost again soon without a sleep: stops, alert |
+| W30 | crashed again soon, even after a sleep: stops, alert |
 
 ## By hand, with the real FreeRDP
 
@@ -47,3 +55,5 @@ Stand-ins can't prove these. Run them after a FreeRDP or macOS update. Numbers 3
 4. `kill -9` on `sdl-freerdp`: the session comes back once.
 5. Sleep long enough for the connection to die, then wake: the session comes back by itself.
 6. Turn the network off for a few minutes, without sleep: the session comes back once the network does.
+7. Leave the Mac asleep overnight, on battery: in the morning the session comes back once, and `<name>-watch.log` shows no
+   `reopening` while the screen was off.

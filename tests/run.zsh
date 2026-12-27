@@ -14,7 +14,7 @@ if [[ -s $here/personal.local ]]; then
 else print "note  no tests/personal.local: personal details not checked"; fi
 
 out=$(mktemp -d) || exit 1; typeset -A pids
-groups=(install exits more lost lost2 wake stranded)
+groups=(install exits more lost lost2 wake stranded dark dark2 again again2)
 zsh $here/install_tests.zsh >$out/install 2>&1 & p=$!; pids[install]=$p    # pids[x]=$! would store the text "$!"
 for g in $groups[2,-1]; do zsh $here/watcher_tests.zsh $g >$out/$g 2>&1 & p=$!; pids[$g]=$p; done
 for g in $groups; do wait $pids[$g] || fail=1; print "== $g"; cat $out/$g; done

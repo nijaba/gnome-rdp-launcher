@@ -29,6 +29,7 @@ tried against a real computer, but the alert only with stand-ins.
 
 ## Not tested with a real connection
 
+- Waiting for a real wake during a night of short wakes. Tried only with stand-ins.
 - A network drop without sleep. FreeRDP should report the same error as after a sleep.
 - Intel Macs, other Linux distributions, and GNOME versions other than 50.
 
@@ -36,4 +37,5 @@ tried against a real computer, but the alert only with stand-ins.
 
 - The wording of a macOS system log message. If it changes, the app stops reconnecting after crashes, and never
   reconnects by mistake.
+- What `pmset -g systemstate` lists. If it changes, the app may reconnect while the Mac is half asleep, or wait too long.
 - FreeRDP's exit codes and one of its error messages.
