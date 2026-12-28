@@ -76,7 +76,7 @@ case $1 in
   print dead >$D/mode; P2=$(up $P1); ok "W20 then dead (another port listed): reset, reopened" '[[ -n $P2 && $P2 != $P1 && $(resets) -eq 1 && $(grep -c "connection: dead" $W) -eq 2 ]]' ;;
  stranded)
   fresh alive; sleep 4; ok "W21 desktop known: checked once, no alert" '[[ $(grep -c Handovers $D/sshcalls) -eq 1 && ! -s $D/alerts ]]'
-  fresh stranded; sleep 6; ok "W22 desktop forgotten: one alert with the fix, nothing closed or reset" '[[ $(rdp) == $P1 && $(resets) -eq 0 && $(grep -c "will hang" $D/alerts) -eq 1 ]] && grep -q "sudo systemctl restart gnome-remote-desktop" $D/alerts' ;;
+  fresh stranded; sleep 6; ok "W22 desktop forgotten: one alert with the fix, nothing closed or reset" '[[ $(rdp) == $P1 && $(resets) -eq 0 && $(grep -c "will hang" $D/alerts) -eq 1 ]] && grep -qx "systemctl --user restart gnome-remote-desktop-handover" $D/alerts && grep -qx "sudo systemctl restart gnome-remote-desktop" $D/alerts' ;;
  dark)
   fresh; sleep 5; dark; nosleep; kill -USR2 $P1; sleep 6; ok "W23 connection breaks in a dark wake: nothing yet" '[[ $(rdp) == $P1 && $(resets) -eq 0 ]]'
   full; P2=$(up $P1); ok "W24 then a real wake: reset, reopened" '[[ -n $P2 && $P2 != $P1 && $(resets) -eq 1 ]]'

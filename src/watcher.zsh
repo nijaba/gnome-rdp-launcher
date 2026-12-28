@@ -95,7 +95,7 @@ connection() {
 }
 
 # If the connection breaks in the middle of a login, GNOME's system service can forget a desktop that is still running.
-# Every later login then hangs, and only an administrator there can fix it. (Seen with gnome-remote-desktop 50.2.)
+# Every later login then hangs, and fixing it may take an administrator there. (Seen with gnome-remote-desktop 50.2.)
 # True only if the remote computer has a remote desktop of ours that its service doesn't list.
 stranded() {
   [[ $(remote '
@@ -129,7 +129,7 @@ while alive; do
     if stranded; then
       say "stranded: $RDP_HOST lost track of the running desktop"
       $OSASCRIPT -e 'on run argv' -e 'display alert (item 1 of argv) message (item 2 of argv) as critical' -e 'end run' \
-        "$name: logging in will hang" "Your desktop on $RDP_HOST is still running, but its remote desktop service lost track of it. Quit $name, run this on $RDP_HOST, then open $name again:"$'\n\nsudo systemctl restart gnome-remote-desktop\n\n'"Don't restart $RDP_HOST or its login manager: that would close your desktop." &
+        "$name: logging in will hang" "Your desktop on $RDP_HOST is still running, but its remote desktop service lost track of it. Quit $name, run this on $RDP_HOST as your own user, then open $name again:"$'\n\nsystemctl --user restart gnome-remote-desktop-handover\n\n'"If logging in still hangs, do the same with the command below. It can also make this worse, so try it last:"$'\n\nsudo systemctl restart gnome-remote-desktop\n\n'"Don't restart $RDP_HOST or its login manager: that would close your desktop." &
     fi
   fi
   now=$($WAKE 2>/dev/null)

@@ -4,6 +4,10 @@ In the format of [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+### Changed
+- When logging in will hang, the alert and the known issues suggest a safer command first, and warn that the `sudo` one
+  can cause the same problem.
+
 ## 0.1.1 (2026-12-27)
 
 ### Fixed
