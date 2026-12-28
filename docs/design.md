@@ -61,5 +61,6 @@ FreeRDP's own `+auto-reconnect` isn't used, and the installer refuses it: two me
 ## Forgotten desktop
 
 45 seconds after each start, the watcher asks once whether GNOME's service still lists your running desktop. If not,
-every login would hang, so it shows the command that fixes it. It can't run it: that needs an administrator password.
+every login would hang, so it shows what to try, safest first. It runs neither command itself: the
+second needs an administrator password, and can make things worse.
 Cause and details: [known issues](known-issues.md).
